@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{% if part %}Edit {{ part.sku }}{% else %}Add part{% endif %} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>{% if part %}Edit {{ part.sku }}{% else %}Add a part{% endif %}</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  <label for="id_sku">SKU <span class="muted">(upper-case letters, digits, dashes)</span></label>
+  <input type="text" name="sku" id="id_sku" value="{{ values.sku }}">
+  {% if errors.sku %}<p class="error">{{ errors.sku }}</p>{% endif %}
+
+  <label for="id_name">Name</label>
+  <input type="text" name="name" id="id_name" value="{{ values.name }}">
+  {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+
+  <label for="id_unit_cost_cents">Unit cost <span class="muted">(cents)</span></label>
+  <input type="text" name="unit_cost_cents" id="id_unit_cost_cents" inputmode="numeric" value="{{ values.unit_cost_cents }}">
+  {% if errors.unit_cost_cents %}<p class="error">{{ errors.unit_cost_cents }}</p>{% endif %}
+
+  <label for="id_unit_price_cents">Unit price <span class="muted">(cents, at least the cost)</span></label>
+  <input type="text" name="unit_price_cents" id="id_unit_price_cents" inputmode="numeric" value="{{ values.unit_price_cents }}">
+  {% if errors.unit_price_cents %}<p class="error">{{ errors.unit_price_cents }}</p>{% endif %}
+
+  <button type="submit">{% if part %}Save changes{% else %}Add part{% endif %}</button>
+</form>
+{% endblock %}

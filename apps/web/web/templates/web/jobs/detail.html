@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load dispatch_extras %}
+
+{% block title %}{{ job.title }} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ job.title }} <span class="status status-{{ job.status }}">{{ job.status }}</span></h1>
+  {% if job.status != "invoiced" and job.status != "cancelled" %}
+  <a class="button" href="{% url 'web:job_edit' job.pk %}">Edit</a>
+  {% endif %}
+</div>
+
+<dl class="facts">
+  <dt>Customer</dt><dd><a href="{% url 'web:customer_detail' job.customer.pk %}">{{ job.customer.name }}</a></dd>
+  <dt>Priority</dt><dd>{{ job.priority }}</dd>
+  <dt>Description</dt><dd>{{ job.description|default:"—" }}</dd>
+  <dt>Opened</dt><dd>{{ job.created_at|date:"Y-m-d H:i" }}</dd>
+</dl>
+
+{% if invoice_record %}
+<p><a href="{% url 'web:invoice_detail' invoice_record.pk %}">View invoice #{{ invoice_record.pk }} — {{ invoice_record.total_cents|cents }}</a></p>
+{% endif %}
+
+{% if moves or can_invoice %}
+<div class="actions">
+  {% if can_invoice %}
+  <form method="post" action="{% url 'web:invoice_create' job.pk %}">
+    {% csrf_token %}
+    <button type="submit">Invoice this job</button>
+  </form>
+  {% endif %}
+  {% for target in moves %}
+  <form method="post" action="{% url 'web:job_transition' job.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="status" value="{{ target }}">
+    <button type="submit" {% if target == "cancelled" %}class="danger"{% endif %}>
+      {% if target == "cancelled" %}Cancel job{% else %}Move to {{ target }}{% endif %}
+    </button>
+  </form>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-head">
+  <h2>Appointments</h2>
+  {% if accepts_appointments %}
+  <a class="button" href="{% url 'web:appointment_new' job.pk %}">Book appointment</a>
+  {% endif %}
+</div>
+{% if appointments %}
+<table>
+  <thead><tr><th>When</th><th>Technician</th><th>Notes</th><th></th></tr></thead>
+  <tbody>
+    {% for appointment in appointments %}
+    <tr>
+      <td>{{ appointment.scheduled_start|date:"D Y-m-d H:i" }}–{{ appointment.scheduled_end|date:"H:i" }}</td>
+      <td>{{ appointment.technician.name }}</td>
+      <td>{{ appointment.completion_notes|default:"—" }}</td>
+      <td class="row-actions">
+        <a href="{% url 'web:appointment_edit' appointment.pk %}">Edit</a>
+        <form method="post" action="{% url 'web:appointment_delete' appointment.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing scheduled. A job needs an appointment before it can move to scheduled.</p>
+{% endif %}
+
+<h2>Parts used</h2>
+{% if job_parts %}
+<table>
+  <thead><tr><th>Part</th><th>Qty</th><th>Price at use</th><th>Line</th><th></th></tr></thead>
+  <tbody>
+    {% for job_part in job_parts %}
+    <tr>
+      <td>{{ job_part.part.sku }} — {{ job_part.part.name }}</td>
+      <td>{{ job_part.quantity }}</td>
+      <td>{{ job_part.unit_price_cents|cents }}</td>
+      <td>{{ job_part.line_total|cents }}</td>
+      <td>
+        {% if job.status != "invoiced" %}
+        <form method="post" action="{% url 'web:job_part_remove' job_part.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="danger">Return to stock</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No parts recorded on this job.</p>
+{% endif %}
+
+{% if accepts_parts %}
+<form method="post" action="{% url 'web:job_part_add' job.pk %}" class="inline-form part-add">
+  {% csrf_token %}
+  <label for="id_part">Record a part</label>
+  <select name="part_id" id="id_part">
+    {% for part in parts %}
+    <option value="{{ part.pk }}">{{ part.sku }} — {{ part.name }} ({{ part.stock_level.quantity_on_hand }} on hand)</option>
+    {% endfor %}
+  </select>
+  <label for="id_quantity">Quantity</label>
+  <input type="text" name="quantity" id="id_quantity" inputmode="numeric" placeholder="1">
+  <button type="submit">Record part</button>
+</form>
+{% endif %}
+
+{% if job.status == "requested" or job.status == "cancelled" %}
+<form method="post" action="{% url 'web:job_delete' job.pk %}" class="confirm-delete">
+  {% csrf_token %}
+  <button type="submit" class="danger">Delete job</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Users — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Users</h1>
+  <a class="button" href="{% url 'web:user_new' %}">Create account</a>
+</div>
+
+<table>
+  <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for account in rows %}
+    <tr>
+      <td>{{ account.email }}{% if account == user %} <span class="tag">you</span>{% endif %}</td>
+      <td>{{ account.name }}</td>
+      <td>{{ account.role }}</td>
+      <td>{% if account.is_active %}active{% else %}<span class="muted">deactivated</span>{% endif %}</td>
+      <td class="row-actions">
+        <a href="{% url 'web:user_edit' account.pk %}">Edit</a>
+        {% if account != user %}
+        <form method="post" action="{% url 'web:user_delete' account.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="danger">Remove</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

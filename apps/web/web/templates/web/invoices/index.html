@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load dispatch_extras %}
+
+{% block title %}Invoices — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>Invoice records</h1>
+
+{% if page.object_list %}
+<table>
+  <thead>
+    <tr><th>#</th><th>Job</th><th>Customer</th><th>Labor</th><th>Parts</th><th>Total</th><th>Recorded</th></tr>
+  </thead>
+  <tbody>
+    {% for record in page.object_list %}
+    <tr>
+      <td><a href="{% url 'web:invoice_detail' record.pk %}">{{ record.pk }}</a></td>
+      <td><a href="{% url 'web:job_detail' record.job.pk %}">{{ record.job.title }}</a></td>
+      <td>{{ record.job.customer.name }}</td>
+      <td>{{ record.labor_cents|cents }}</td>
+      <td>{{ record.parts_cents|cents }}</td>
+      <td><strong>{{ record.total_cents|cents }}</strong></td>
+      <td>{{ record.created_at|date:"Y-m-d" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "web/_pagination.html" %}
+{% else %}
+<p class="empty">Nothing billed yet. Completed jobs grow an “Invoice” button on their page.</p>
+{% endif %}
+{% endblock %}

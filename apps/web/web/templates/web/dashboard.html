@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>Job board</h1>
+{% if total %}
+<div class="board">
+  {% for status, count in board %}
+  <a class="board-cell" href="{% url 'web:jobs' %}?status={{ status }}">
+    <span class="count">{{ count }}</span>
+    <span class="status status-{{ status }}">{{ status }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">No jobs yet. Once work comes in, this board breaks it down by status.</p>
+{% endif %}
+
+{% if urgent %}
+<h2>Open urgent work</h2>
+<table>
+  <thead><tr><th>Job</th><th>Customer</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for job in urgent %}
+    <tr>
+      <td><a href="{% url 'web:job_detail' job.pk %}">{{ job.title }}</a></td>
+      <td>{{ job.customer.name }}</td>
+      <td><span class="status status-{{ job.status }}">{{ job.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>Next seven days</h2>
+{% if upcoming %}
+<table>
+  <thead><tr><th>When</th><th>Technician</th><th>Job</th><th>Customer</th></tr></thead>
+  <tbody>
+    {% for appointment in upcoming %}
+    <tr>
+      <td>{{ appointment.scheduled_start|date:"D Y-m-d H:i" }}</td>
+      <td><a href="{% url 'web:technician_detail' appointment.technician.pk %}">{{ appointment.technician.name }}</a></td>
+      <td><a href="{% url 'web:job_detail' appointment.job.pk %}">{{ appointment.job.title }}</a></td>
+      <td>{{ appointment.job.customer.name }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing on the calendar this week.</p>
+{% endif %}
+{% endblock %}

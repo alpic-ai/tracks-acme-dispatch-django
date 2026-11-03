@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Technicians — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Technicians</h1>
+  <a class="button" href="{% url 'web:technician_new' %}">Add technician</a>
+</div>
+
+<nav class="filter-tabs">
+  <a href="?show=active" {% if show == "active" %}class="current"{% endif %}>Active</a>
+  <a href="?show=inactive" {% if show == "inactive" %}class="current"{% endif %}>Inactive</a>
+  <a href="?show=all" {% if show == "all" %}class="current"{% endif %}>Everyone</a>
+</nav>
+
+{% if page.object_list %}
+<table>
+  <thead>
+    <tr><th>Name</th><th>Skills</th><th>Hourly cost</th><th>Phone</th></tr>
+  </thead>
+  <tbody>
+    {% for technician in page.object_list %}
+    <tr>
+      <td>
+        <a href="{% url 'web:technician_detail' technician.pk %}">{{ technician.name }}</a>
+        {% if not technician.is_active %}<span class="tag muted">inactive</span>{% endif %}
+      </td>
+      <td>{{ technician.skill_tags|join:", "|default:"—" }}</td>
+      <td>{{ technician.hourly_cost_cents }}¢/h</td>
+      <td>{{ technician.phone|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "web/_pagination.html" %}
+{% else %}
+<p class="empty">No technicians here. Add one so appointments can be booked.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ technician.name }} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ technician.name }}
+    {% if not technician.is_active %}<span class="tag muted">inactive</span>{% endif %}
+  </h1>
+  <a class="button" href="{% url 'web:technician_edit' technician.pk %}">Edit</a>
+</div>
+
+<dl class="facts">
+  <dt>Skills</dt><dd>{{ technician.skill_tags|join:", "|default:"—" }}</dd>
+  <dt>Hourly cost</dt><dd>{{ technician.hourly_cost_cents }}¢/h</dd>
+  <dt>Phone</dt><dd>{{ technician.phone|default:"—" }}</dd>
+</dl>
+
+<h2>Upcoming schedule</h2>
+{% if upcoming %}
+<table>
+  <thead><tr><th>When</th><th>Job</th><th>Customer</th></tr></thead>
+  <tbody>
+    {% for appointment in upcoming %}
+    <tr>
+      <td>{{ appointment.scheduled_start|date:"D Y-m-d H:i" }}–{{ appointment.scheduled_end|date:"H:i" }}</td>
+      <td>{{ appointment.job.title }}</td>
+      <td>{{ appointment.job.customer.name }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing booked ahead.</p>
+{% endif %}
+
+<h2>Recent visits</h2>
+{% if past %}
+<table>
+  <thead><tr><th>When</th><th>Job</th><th>Notes</th></tr></thead>
+  <tbody>
+    {% for appointment in past %}
+    <tr>
+      <td>{{ appointment.scheduled_start|date:"Y-m-d H:i" }}</td>
+      <td>{{ appointment.job.title }}</td>
+      <td>{{ appointment.completion_notes|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No completed visits yet.</p>
+{% endif %}
+
+{% if user.is_admin and not upcoming and not past %}
+<form method="post" action="{% url 'web:technician_delete' technician.pk %}" class="confirm-delete">
+  {% csrf_token %}
+  <button type="submit" class="danger">Delete technician</button>
+</form>
+{% endif %}
+{% endblock %}

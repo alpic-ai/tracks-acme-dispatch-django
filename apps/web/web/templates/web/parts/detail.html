@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load dispatch_extras %}
+
+{% block title %}{{ part.sku }} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ part.sku }} — {{ part.name }}</h1>
+  <a class="button" href="{% url 'web:part_edit' part.pk %}">Edit</a>
+</div>
+
+<dl class="facts">
+  <dt>Unit cost</dt><dd>{{ part.unit_cost_cents|cents }}</dd>
+  <dt>Unit price</dt><dd>{{ part.unit_price_cents|cents }}</dd>
+  <dt>On hand</dt><dd>{{ part.stock_level.quantity_on_hand }}</dd>
+</dl>
+
+<h2>Adjust stock</h2>
+<form method="post" action="{% url 'web:part_adjust' part.pk %}" class="inline-form">
+  {% csrf_token %}
+  <label for="id_delta">Delta <span class="muted">(positive receives, negative writes off)</span></label>
+  <input type="text" name="delta" id="id_delta" inputmode="numeric" placeholder="e.g. 12 or -3">
+  <button type="submit">Apply</button>
+</form>
+
+<h2>Stock history</h2>
+{% if trail %}
+<table>
+  <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Why</th></tr></thead>
+  <tbody>
+    {% for entry in trail %}
+    <tr>
+      <td>{{ entry.created_at|date:"Y-m-d H:i" }}</td>
+      <td>{% if entry.delta > 0 %}+{% endif %}{{ entry.delta }}</td>
+      <td>{{ entry.quantity_after }}</td>
+      <td>{{ entry.note }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No stock movement recorded.</p>
+{% endif %}
+
+<h2>Recent usage</h2>
+{% if usage %}
+<table>
+  <thead><tr><th>Job</th><th>Customer</th><th>Qty</th><th>Price at use</th></tr></thead>
+  <tbody>
+    {% for job_part in usage %}
+    <tr>
+      <td><a href="{% url 'web:job_detail' job_part.job.pk %}">{{ job_part.job.title }}</a></td>
+      <td>{{ job_part.job.customer.name }}</td>
+      <td>{{ job_part.quantity }}</td>
+      <td>{{ job_part.unit_price_cents|cents }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Never used on a job.</p>
+{% if user.is_admin %}
+<form method="post" action="{% url 'web:part_delete' part.pk %}" class="confirm-delete">
+  {% csrf_token %}
+  <button type="submit" class="danger">Delete part</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

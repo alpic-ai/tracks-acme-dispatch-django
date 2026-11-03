@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{% if account %}Edit {{ account.email }}{% else %}Create account{% endif %} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>{% if account %}Edit {{ account.email }}{% else %}Create an account{% endif %}</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  <label for="id_email">Email</label>
+  <input type="text" name="email" id="id_email" value="{{ values.email }}">
+  {% if errors.email %}<p class="error">{{ errors.email }}</p>{% endif %}
+
+  <label for="id_name">Name</label>
+  <input type="text" name="name" id="id_name" value="{{ values.name }}">
+  {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+
+  {% if not own_account %}
+  <label for="id_role">Role</label>
+  <select name="role" id="id_role">
+    <option value="dispatcher" {% if values.role == "dispatcher" %}selected{% endif %}>dispatcher</option>
+    <option value="admin" {% if values.role == "admin" %}selected{% endif %}>admin</option>
+  </select>
+  {% if errors.role %}<p class="error">{{ errors.role }}</p>{% endif %}
+  {% else %}
+  <p class="muted">Role: {{ values.role }} — another admin has to change your role or deactivate you.</p>
+  {% endif %}
+
+  {% if account and not own_account %}
+  <label class="checkbox">
+    <input type="checkbox" name="is_active" {% if values.is_active %}checked{% endif %}>
+    Active — may sign in and use the API
+  </label>
+  {% endif %}
+
+  <label for="id_password">{% if account %}New password <span class="muted">(leave blank to keep)</span>{% else %}Password <span class="muted">(optional; without one the account cannot sign in yet)</span>{% endif %}</label>
+  <input type="password" name="password" id="id_password" autocomplete="new-password">
+  {% if errors.password %}<p class="error">{{ errors.password }}</p>{% endif %}
+
+  <button type="submit">{% if account %}Save changes{% else %}Create account{% endif %}</button>
+</form>
+{% endblock %}

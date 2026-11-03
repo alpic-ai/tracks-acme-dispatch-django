@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Customers — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Customers</h1>
+  <a class="button" href="{% url 'web:customer_new' %}">Add customer</a>
+</div>
+
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search name or address">
+  <button type="submit">Search</button>
+</form>
+
+{% if page.object_list %}
+<table>
+  <thead>
+    <tr><th>Name</th><th>Service address</th><th>Phone</th><th>Email</th></tr>
+  </thead>
+  <tbody>
+    {% for customer in page.object_list %}
+    <tr>
+      <td><a href="{% url 'web:customer_detail' customer.pk %}">{{ customer.name }}</a></td>
+      <td>{{ customer.service_address }}</td>
+      <td>{{ customer.phone|default:"—" }}</td>
+      <td>{{ customer.contact_email|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "web/_pagination.html" %}
+{% elif query %}
+<p class="empty">Nothing matches “{{ query }}”.</p>
+{% else %}
+<p class="empty">No customers yet. Add the first one to start booking jobs.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Jobs</h1>
+  <a class="button" href="{% url 'web:job_new' %}">Open job</a>
+</div>
+
+<nav class="filter-tabs">
+  <a href="{% url 'web:jobs' %}" {% if not status %}class="current"{% endif %}>All</a>
+  {% for value in statuses %}
+  <a href="?status={{ value }}" {% if status == value %}class="current"{% endif %}>{{ value }}</a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ query }}" placeholder="Search titles">
+  <select name="priority">
+    <option value="">any priority</option>
+    {% for value in priorities %}
+    <option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ value }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+{% if page.object_list %}
+<table>
+  <thead>
+    <tr><th>Job</th><th>Customer</th><th>Priority</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {% for job in page.object_list %}
+    <tr>
+      <td><a href="{% url 'web:job_detail' job.pk %}">{{ job.title }}</a></td>
+      <td>{{ job.customer.name }}</td>
+      <td>{{ job.priority }}</td>
+      <td><span class="status status-{{ job.status }}">{{ job.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "web/_pagination.html" %}
+{% elif status or query or priority %}
+<p class="empty">No jobs match this filter.</p>
+{% else %}
+<p class="empty">No jobs yet. Open one when a customer calls.</p>
+{% endif %}
+{% endblock %}

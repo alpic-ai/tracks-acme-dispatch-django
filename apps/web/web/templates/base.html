@@ -1,0 +1,41 @@
+{% load static dispatch_extras %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Acme Dispatch{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'web/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header>
+  <span class="brand">Acme Dispatch</span>
+  <nav>
+    <a href="{% url 'web:dashboard' %}" class="{% nav_class '/' %}">Dashboard</a>
+    <a href="{% url 'web:jobs' %}" class="{% nav_class '/jobs/' %}">Jobs</a>
+    <a href="{% url 'web:customers' %}" class="{% nav_class '/customers/' %}">Customers</a>
+    <a href="{% url 'web:technicians' %}" class="{% nav_class '/technicians/' %}">Technicians</a>
+    <a href="{% url 'web:parts' %}" class="{% nav_class '/parts/' %}">Parts</a>
+    <a href="{% url 'web:invoices' %}" class="{% nav_class '/invoices/' %}">Invoices</a>
+    {% if user.is_admin %}
+    <a href="{% url 'web:users' %}" class="{% nav_class '/users/' %}">Users</a>
+    <a href="{% url 'web:tokens' %}" class="{% nav_class '/tokens/' %}">API tokens</a>
+    {% endif %}
+  </nav>
+  <form method="post" action="{% url 'account_logout' %}" class="logout">
+    {% csrf_token %}
+    <span class="who">{{ user.name }}</span>
+    <button type="submit" class="link">Sign out</button>
+  </form>
+</header>
+{% endif %}
+<main>
+  {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

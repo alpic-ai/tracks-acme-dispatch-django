@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load dispatch_extras %}
+
+{% block title %}Parts — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Parts</h1>
+  <a class="button" href="{% url 'web:part_new' %}">Add part</a>
+</div>
+
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search SKU or name">
+  <button type="submit">Search</button>
+</form>
+
+{% if page.object_list %}
+<table>
+  <thead>
+    <tr><th>SKU</th><th>Name</th><th>Cost</th><th>Price</th><th>On hand</th></tr>
+  </thead>
+  <tbody>
+    {% for part in page.object_list %}
+    <tr>
+      <td><a href="{% url 'web:part_detail' part.pk %}">{{ part.sku }}</a></td>
+      <td>{{ part.name }}</td>
+      <td>{{ part.unit_cost_cents|cents }}</td>
+      <td>{{ part.unit_price_cents|cents }}</td>
+      <td{% if part.stock_level.quantity_on_hand == 0 %} class="stock-out"{% endif %}>
+        {{ part.stock_level.quantity_on_hand }}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "web/_pagination.html" %}
+{% elif query %}
+<p class="empty">No part matches “{{ query }}”.</p>
+{% else %}
+<p class="empty">The catalog is empty. Add a part to start tracking stock.</p>
+{% endif %}
+{% endblock %}

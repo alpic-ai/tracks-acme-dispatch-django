@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="login-card">
+  <h1>Acme Dispatch</h1>
+  <p class="muted">Sign in with your staff account.</p>
+  <form method="post" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+    <p class="error">{{ error }}</p>
+    {% endfor %}
+    <label for="id_login">Email</label>
+    <input type="email" name="login" id="id_login" value="{{ form.login.value|default:'' }}" autofocus required>
+    {% for error in form.login.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <label for="id_password">Password</label>
+    <input type="password" name="password" id="id_password" required>
+    {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    {% if redirect_field_value %}
+    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+    {% endif %}
+    <button type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}

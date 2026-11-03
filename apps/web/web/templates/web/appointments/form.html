@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{% if appointment %}Reschedule{% else %}Book appointment{% endif %} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>{% if appointment %}Reschedule visit{% else %}Book an appointment{% endif %}</h1>
+<p class="muted">Job: <a href="{% url 'web:job_detail' job.pk %}">{{ job.title }}</a> for {{ job.customer.name }}</p>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% if form_error %}<p class="error">{{ form_error }}</p>{% endif %}
+
+  <label for="id_technician">Technician</label>
+  <select name="technician_id" id="id_technician">
+    <option value="">— pick a technician —</option>
+    {% for technician in technicians %}
+    <option value="{{ technician.pk }}" {% if values.technician_id|stringformat:"s" == technician.pk|stringformat:"s" %}selected{% endif %}>
+      {{ technician.name }} ({{ technician.skill_tags|join:", "|default:"no tags" }})
+    </option>
+    {% endfor %}
+  </select>
+  {% if errors.technician_id %}<p class="error">{{ errors.technician_id }}</p>{% endif %}
+
+  <label for="id_start">Starts <span class="muted">(UTC)</span></label>
+  <input type="datetime-local" name="scheduled_start" id="id_start" value="{{ values.scheduled_start }}">
+  {% if errors.scheduled_start %}<p class="error">{{ errors.scheduled_start }}</p>{% endif %}
+
+  <label for="id_end">Ends <span class="muted">(UTC)</span></label>
+  <input type="datetime-local" name="scheduled_end" id="id_end" value="{{ values.scheduled_end }}">
+  {% if errors.scheduled_end %}<p class="error">{{ errors.scheduled_end }}</p>{% endif %}
+
+  <label for="id_notes">Completion notes <span class="muted">(optional)</span></label>
+  <textarea name="completion_notes" id="id_notes" rows="3">{{ values.completion_notes }}</textarea>
+  {% if errors.completion_notes %}<p class="error">{{ errors.completion_notes }}</p>{% endif %}
+
+  <button type="submit">{% if appointment %}Save changes{% else %}Book it{% endif %}</button>
+</form>
+{% endblock %}

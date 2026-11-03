@@ -1,0 +1,44 @@
+[project]
+name = "acme-dispatch"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["acme-core", "acme-web", "acme-api"]
+
+[dependency-groups]
+dev = ["pytest>=8.4", "pytest-django>=4.9", "ruff>=0.14"]
+
+[tool.uv]
+package = false
+# The apps will each depend on Django directly. Constraining it here keeps every
+# workspace member on the same 5.2 line instead of resolving two of them.
+constraint-dependencies = ["django>=5.2,<6.0"]
+
+[tool.uv.workspace]
+members = ["packages/*", "apps/*"]
+
+[tool.uv.sources]
+acme-core = { workspace = true }
+acme-web = { workspace = true }
+acme-api = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "apps"]
+addopts = "--strict-markers"
+DJANGO_SETTINGS_MODULE = "acme_dispatch.settings"
+
+[tool.ruff]
+line-length = 96
+target-version = "py312"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PT"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["acme_core", "acme_dispatch", "accounts", "api", "records", "web"]
+
+[tool.ruff.lint.per-file-ignores]
+# A test reads better naming the thing under test first, whatever SIM300 thinks.
+"**/tests/*" = ["E501", "SIM300"]
+# Meta.ordering, REQUIRED_FIELDS and friends are Django's own idiom.
+"apps/**" = ["RUF012"]

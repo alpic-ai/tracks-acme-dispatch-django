@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{% if customer %}Edit {{ customer.name }}{% else %}Add customer{% endif %} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>{% if customer %}Edit {{ customer.name }}{% else %}Add customer{% endif %}</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  <label for="id_name">Name</label>
+  <input type="text" name="name" id="id_name" value="{{ values.name }}">
+  {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+
+  <label for="id_service_address">Service address</label>
+  <input type="text" name="service_address" id="id_service_address" value="{{ values.service_address }}">
+  {% if errors.service_address %}<p class="error">{{ errors.service_address }}</p>{% endif %}
+
+  <label for="id_contact_email">Contact email <span class="muted">(optional)</span></label>
+  <input type="text" name="contact_email" id="id_contact_email" value="{{ values.contact_email }}">
+  {% if errors.contact_email %}<p class="error">{{ errors.contact_email }}</p>{% endif %}
+
+  <label for="id_phone">Phone <span class="muted">(optional)</span></label>
+  <input type="text" name="phone" id="id_phone" value="{{ values.phone }}">
+  {% if errors.phone %}<p class="error">{{ errors.phone }}</p>{% endif %}
+
+  <label for="id_notes">Notes <span class="muted">(optional)</span></label>
+  <textarea name="notes" id="id_notes" rows="4">{{ values.notes }}</textarea>
+  {% if errors.notes %}<p class="error">{{ errors.notes }}</p>{% endif %}
+
+  <button type="submit">{% if customer %}Save changes{% else %}Add customer{% endif %}</button>
+</form>
+{% endblock %}

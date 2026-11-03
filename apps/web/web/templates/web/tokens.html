@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}API tokens — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>API tokens</h1>
+
+{% if issued %}
+<div class="token-reveal">
+  <p>Copy this token now — it is shown only this once:</p>
+  <code>{{ issued }}</code>
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'web:token_issue' %}" class="inline-form">
+  {% csrf_token %}
+  <label for="id_user">User</label>
+  <select name="user" id="id_user">
+    {% for account in users %}<option value="{{ account.pk }}">{{ account.email }}</option>{% endfor %}
+  </select>
+  <label for="id_name">Token name</label>
+  <input type="text" name="name" id="id_name" placeholder="e.g. reporting script">
+  {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+  <button type="submit">Issue token</button>
+</form>
+
+{% if tokens %}
+<table>
+  <thead>
+    <tr><th>Name</th><th>User</th><th>Created</th><th>Last used</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for token in tokens %}
+    <tr>
+      <td>{{ token.name }}</td>
+      <td>{{ token.user.email }}</td>
+      <td>{{ token.created_at|date:"Y-m-d" }}</td>
+      <td>{% if token.last_used_at %}{{ token.last_used_at|date:"Y-m-d H:i" }}{% else %}never{% endif %}</td>
+      <td>
+        <form method="post" action="{% url 'web:token_delete' token.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="danger">Revoke</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No tokens issued yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Not found — Acme Dispatch{% endblock %}
+
+{% block content %}
+<div class="login-card">
+  <h1>Nothing here</h1>
+  <p class="muted">That page does not exist, or the record behind it was deleted.</p>
+  <p><a href="{% url 'web:dashboard' %}">Back to the dashboard</a></p>
+</div>
+{% endblock %}

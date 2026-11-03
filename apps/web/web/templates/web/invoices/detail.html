@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load dispatch_extras %}
+
+{% block title %}Invoice #{{ record.pk }} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>Invoice #{{ record.pk }}</h1>
+<p class="muted">
+  <a href="{% url 'web:job_detail' record.job.pk %}">{{ record.job.title }}</a>
+  for {{ record.job.customer.name }}, recorded {{ record.created_at|date:"Y-m-d H:i" }}
+</p>
+
+<table>
+  <thead>
+    <tr><th>Line</th><th>Qty</th><th>Unit</th><th>Amount</th><th>Weekend</th></tr>
+  </thead>
+  <tbody>
+    {% for line in record.line_items %}
+    <tr>
+      <td>{{ line.description }}</td>
+      <td>{{ line.quantity }}</td>
+      <td>{{ line.unit_cents|cents }}</td>
+      <td>{{ line.amount_cents|cents }}</td>
+      <td>{% if line.weekend %}+15%{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<dl class="facts totals">
+  <dt>Labor</dt><dd>{{ record.labor_cents|cents }}</dd>
+  <dt>Parts</dt><dd>{{ record.parts_cents|cents }}</dd>
+  {% if record.job.priority == "urgent" %}
+  <dt>Urgent uplift</dt><dd>+10% on the total</dd>
+  {% endif %}
+  <dt>Total</dt><dd><strong>{{ record.total_cents|cents }}</strong></dd>
+</dl>
+
+<p class="muted">Invoice records are frozen: what was billed stays as billed.</p>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{% if technician %}Edit {{ technician.name }}{% else %}Add technician{% endif %} — Acme Dispatch{% endblock %}
+
+{% block content %}
+<h1>{% if technician %}Edit {{ technician.name }}{% else %}Add technician{% endif %}</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  <label for="id_name">Name</label>
+  <input type="text" name="name" id="id_name" value="{{ values.name }}">
+  {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+
+  <label for="id_phone">Phone <span class="muted">(optional)</span></label>
+  <input type="text" name="phone" id="id_phone" value="{{ values.phone }}">
+  {% if errors.phone %}<p class="error">{{ errors.phone }}</p>{% endif %}
+
+  <label for="id_skill_tags">Skills <span class="muted">(comma separated)</span></label>
+  <input type="text" name="skill_tags" id="id_skill_tags" value="{{ values.skill_tags }}" placeholder="hvac, plumbing">
+  {% if errors.skill_tags %}<p class="error">{{ errors.skill_tags }}</p>{% endif %}
+
+  <label for="id_hourly_cost_cents">Hourly cost <span class="muted">(cents)</span></label>
+  <input type="text" name="hourly_cost_cents" id="id_hourly_cost_cents" inputmode="numeric" value="{{ values.hourly_cost_cents }}">
+  {% if errors.hourly_cost_cents %}<p class="error">{{ errors.hourly_cost_cents }}</p>{% endif %}
+
+  {% if technician %}
+  <label class="checkbox">
+    <input type="checkbox" name="is_active" {% if values.is_active %}checked{% endif %}>
+    Active — can take new appointments
+  </label>
+  {% if errors.is_active %}<p class="error">{{ errors.is_active }}</p>{% endif %}
+  {% endif %}
+
+  <button type="submit">{% if technician %}Save changes{% else %}Add technician{% endif %}</button>
+</form>
+{% endblock %}
