@@ -11,7 +11,7 @@ dev = ["pytest>=8.4", "pytest-django>=4.9", "ruff>=0.14"]
 package = false
 # The apps will each depend on Django directly. Constraining it here keeps every
 # workspace member on the same 5.2 line instead of resolving two of them.
-constraint-dependencies = ["django>=5.2,<6.0"]
+constraint-dependencies = ["django>=5.2.20,<6.0"]
 
 [tool.uv.workspace]
 members = ["packages/*", "apps/*"]
